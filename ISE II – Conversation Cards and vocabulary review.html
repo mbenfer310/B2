@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ISE II – Conversation Cards</title>
+<style>
+:root{--bg:#FFF8EC;--fg:#2B2D42;--card:#fff;--mut:#6b6f85;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1d2b;--fg:#f4f4f8;--card:#272a3d;--mut:#a9adc4}}
+:root[data-theme="dark"]{--bg:#1b1d2b;--fg:#f4f4f8;--card:#272a3d;--mut:#a9adc4}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif;min-height:100vh}
+main{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:4px 0 12px;text-align:center}
+h1 span{background:#FFB703;color:#2B2D42;padding:2px 10px;border-radius:12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:14px}
+.chip{border:3px solid var(--c);background:var(--card);color:var(--fg);border-radius:20px;padding:6px 12px;font-weight:700;font-size:.85rem;cursor:pointer}
+.chip.on{background:var(--c);color:#fff}
+.card{background:var(--card);border:4px solid var(--c);border-radius:24px;overflow:hidden;box-shadow:0 6px 0 var(--c)}
+.top{background:var(--c);color:#fff;padding:10px 18px;font-weight:800;letter-spacing:.04em;display:flex;justify-content:space-between;text-transform:uppercase;font-size:.95rem}
+.body{padding:20px 18px 22px;text-align:center}
+.q{font-size:1.6rem;font-weight:800;line-height:1.3;margin:6px 0 18px}
+.time{font-size:3.4rem;font-weight:900;color:var(--c);font-variant-numeric:tabular-nums}
+.bar{height:12px;background:rgba(128,128,128,.25);border-radius:8px;overflow:hidden;margin:6px auto 16px;max-width:420px}
+.bar i{display:block;height:100%;width:100%;background:var(--c);transition:width 1s linear}
+button.b{font:inherit;font-weight:800;border:0;border-radius:14px;padding:11px 18px;margin:4px;cursor:pointer;background:var(--c);color:#fff;font-size:1rem}
+button.b.o{background:transparent;color:var(--fg);border:3px solid var(--c)}
+.hint{color:var(--mut);font-size:.9rem;margin:6px 0}
+#ans{display:none}
+.av{width:170px;height:170px;margin:0 auto}
+.tr{display:none;text-align:left;background:rgba(128,128,128,.12);border-radius:14px;padding:12px 14px;margin:12px 0;line-height:1.55}
+.nav{display:flex;justify-content:center;gap:8px;margin-top:16px;flex-wrap:wrap}
+.note{font-size:.8rem;color:var(--mut);text-align:center;margin-top:10px}
+.wd{display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:var(--card);border:3px solid var(--c);border-radius:16px;padding:8px 10px;margin:8px 0}.wd .b{margin:0;padding:8px 12px;font-size:.95rem}.x{width:100%;padding:4px 8px}.x.ex{cursor:pointer;font-style:italic}[hidden]{display:none!important}.opt{display:block;width:100%;margin:8px 0;font-size:1.15rem}.opt.ok{background:#06A77D!important;color:#fff!important;border-color:#06A77D!important}.opt.no{background:#EF476F!important;color:#fff!important;border-color:#EF476F!important;opacity:.7}#qrow{margin:6px 0 14px}h3{margin:18px 0 4px}
+</style>
+</head>
+<body>
+<main>
+<h1>ISE II <span>Conversation Cards</span></h1>
+<div class="chips"><button class="chip on" id="tb1" style="--c:#2B2D42" onclick="tab(1)">Cards</button><button class="chip" id="tb2" style="--c:#2B2D42" onclick="tab(2)">Vocabulary review</button><button class="chip" id="tb3" style="--c:#2B2D42" onclick="tab(3)">Vocabulary practice</button></div>
+<div id="v1"><div class="chips" id="chips"></div>
+<section class="card" id="card" style="--c:#3A86FF">
+  <div class="top"><span id="topic"></span><span id="count"></span></div>
+  <div class="body">
+    <div id="qrow"><button class="b" id="qsay">🔊 Listen to the question</button> <button class="b o" id="qshow" aria-label="Show the question in writing" style="font-size:2.4rem;padding:0 24px;line-height:1.3">?</button></div><div class="q" id="q" style="display:none"></div>
+    <div id="qa">
+      <div class="time" id="time">2:00</div>
+      <div class="bar"><i id="fill"></i></div>
+      <p class="hint" id="qhint"></p>
+      <button class="b" id="start">I’m ready – start timer</button>
+      <button class="b o" id="pause" style="display:none">Pause</button>
+      <button class="b" id="skip">Hear a model answer</button>
+    </div>
+    <div id="ans">
+      <svg class="av" viewBox="0 0 200 200" role="img" aria-label="Friendly teacher avatar">
+        <path id="sh" d="M32 200c4-34 34-48 68-48s64 14 68 48z" fill="#3A86FF"/>
+        <rect x="88" y="128" width="24" height="28" rx="8" fill="#F2C6A0"/>
+        <path id="hb" d="M38 100c-8-62 28-78 62-78s70 16 62 78c-2 24 6 44 0 62-10-6-18-10-24-14V90H62v58c-6 4-14 8-24 14-6-18 2-38 0-62z" fill="#6B3E26"/>
+        <ellipse cx="100" cy="98" rx="46" ry="52" fill="#F7D2B0"/>
+        <path d="M54 82c10-30 36-38 56-34 20 4 34 16 36 34-18-14-44-20-92 0z" fill="#6B3E26"/>
+        <circle cx="68" cy="116" r="9" fill="#FF9AA2" opacity=".5"/><circle cx="132" cy="116" r="9" fill="#FF9AA2" opacity=".5"/>
+        <path d="M66 82q12-9 24-2M110 80q12-7 24 2" stroke="#6B3E26" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <g id="eyes"><ellipse cx="78" cy="98" rx="7" ry="8.5" fill="#fff"/><ellipse cx="122" cy="98" rx="7" ry="8.5" fill="#fff"/>
+        <circle cx="79" cy="99" r="5" fill="#3b7a57"/><circle cx="121" cy="99" r="5" fill="#3b7a57"/>
+        <circle cx="80.5" cy="97" r="1.6" fill="#fff"/><circle cx="122.5" cy="97" r="1.6" fill="#fff"/></g>
+        <path d="M68 92q10-9 20 0M112 92q10-9 20 0" stroke="#3a2416" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <path d="M100 104q-3 8 2 10" stroke="#d9a47f" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <path id="mouth" d="" fill="#9c2f45" stroke="#9c2f45" stroke-width="3" stroke-linejoin="round"/>
+      </svg>
+      <div class="hint" id="who" style="font-weight:800"></div><p class="hint" id="status">Hi! Here’s a possible answer.</p>
+      <div id="tr" class="tr"></div>
+      <button class="b" id="again">Listen again</button>
+      <button class="b o" id="show">Show transcript</button>
+    </div>
+    <div class="nav">
+      <button class="b o" id="prev">← Previous</button>
+      <button class="b o" id="shuf">Shuffle</button>
+      <button class="b" id="next">Next card →</button>
+    </div>
+    <p class="note" id="note"></p>
+  </div>
+</section></div>
+<div id="v2" style="display:none"></div><div id="v3" style="display:none"></div>
+</main>
+<script>
+var T={s:["Society and living standards","#3A86FF"],v:["Personal values and ideals","#F15BB5"],w:["The world of work","#FF9F1C"],e:["National environmental concerns","#06A77D"],p:["Public figures","#EF476F"]};
+var D=[
+["s","Which customs in your country do people from abroad enjoy?","Although many of our customs are admired abroad, I think visitors enjoy the festivals most of all. During Holy Week, for example, enormous processions are held through the streets, and tourists can’t help being moved by the music. Moreover, our late dinners might seem strange at first, but they are usually loved once they have been tried."],
+["s","Which aspect of life in your country might be difficult for people from another country?","I suppose the daily timetable could be quite challenging. Shops are often closed in the afternoon and dinner is eaten very late, so foreigners might feel confused at first. However, if they were given a little time to adapt, they would probably find it relaxing, as long as they kept an open mind."],
+["s","What festivals do you celebrate in your country?","Several festivals are celebrated throughout the year. Christmas and Three Kings’ Day are probably the most family-oriented, whereas Carnival is much noisier. In addition, every town has its own patron saint’s festival, which is why you can almost always find fireworks and music somewhere. If you ever visit, you should definitely try them."],
+["v","What do you think would be the best thing about volunteering?","In my opinion, the greatest benefit is feeling that you are contributing to the common good. Besides, volunteers are often taught valuable skills, such as patience and teamwork. If I had more free time, I would definitely help at an animal shelter, because I believe kindness ought to be shared."],
+["v","Tell me about some of the personal values you have.","Honesty and respect are the values I care about most. I was brought up to treat everybody fairly, and I think tolerance must be learnt from an early age. Moreover, if people were more generous, the world would certainly be a better place."],
+["v","If you could recycle more, would you?","Absolutely. At the moment I only separate paper and plastic, but I could do much more if there were more containers near my house. Besides, if recycling were made compulsory in schools, young people would get used to it, and it might become a natural habit."],
+["w","What do you think is a good age to start your working life?","Personally, I believe people shouldn’t start full-time work before they have finished their studies, which is usually around twenty-two. Nevertheless, a part-time job at eighteen can be very useful, as it teaches responsibility. If I were offered one, I would accept it, provided it didn’t affect my grades."],
+["w","Do teenagers in your country usually have a part-time job?","Not really. Most teenagers are expected to concentrate on their studies, so part-time jobs are quite rare, except during the summer holidays. Although some might be tempted by the money, parents often argue that exams must come first. In contrast, in other countries it is considered perfectly normal."],
+["w","What would be your dream job?","My dream job would be working as a translator for an international organisation. I would be able to travel, and I could meet people from different cultures. Even though competition is tough, I think the goal can be achieved if I keep studying hard and gain the right qualifications."],
+["u","Do you believe in ghosts and why?","To be honest, I’m quite sceptical. Many stories have been told about haunted houses, yet I’ve never seen any real evidence. However, I wouldn’t say it is impossible. If I saw a ghost with my own eyes, I would probably change my mind, although I might also run away!"],
+["u","Why do you think people enjoy mysteries?","I think it’s because our brains are naturally curious. When something can’t be explained, we feel compelled to find an answer. Furthermore, mysteries allow us to imagine possibilities that would never be accepted in everyday life, which is exciting, as long as we’re not too frightened."],
+["u","Have you ever seen a UFO and do you believe they exist?","I have never seen one, but I think it would be arrogant to claim that we are alone in the universe. Given how enormous space is, intelligent life might well exist elsewhere. If aliens had visited us, though, I suppose they would have been noticed by now."],
+["e","Do you recycle?","Yes, I do my best. At home, glass, paper and plastic are separated before they are taken out, and I try to avoid disposable products whenever possible. Even so, I should probably be more careful with food waste, because far too much is thrown away in my house."],
+["e","What kind of environmental disasters are the worst for your country?","Forest fires and droughts are undoubtedly the most serious. Each summer, thousands of hectares are destroyed and wildlife is put at risk. If more money were invested in prevention, the damage could be reduced considerably, but climate change is making the problem harder to control."],
+["e","Many animals may become extinct in a few years. Which animal would you save and why?","I would save the Iberian lynx, since it is one of the most endangered cats in Europe. Fortunately, it has been protected by conservation programmes, but much more must be done. If its habitat were destroyed, the whole ecosystem would suffer as well."],
+["p","Do public figures have the right to keep their personal life private?","I strongly believe they do. Although fame brings certain responsibilities, nobody should be followed by cameras all day. If a celebrity’s family were constantly harassed, they could hardly lead a normal life. Admittedly, politicians ought to be more transparent, but only about matters that affect the public."],
+["p","Have you ever met anyone famous?","Unfortunately not, but I once saw a well-known footballer in a restaurant. He was surrounded by fans, so I couldn’t speak to him. If I had been braver, I would have asked for a photo. Maybe one day I will meet someone I admire."],
+["p","Tell me about a famous person in your country.","One person who is widely admired is Rafael Nadal, who has been regarded as one of the greatest tennis players ever. He is respected not only for his talent but also for his humility. Thanks to him, many young people have been inspired to take up sport."],
+["s","Which type of school did you go to and did you enjoy it?","I went to a state school, and on the whole I enjoyed it. Although some subjects were tedious, we were encouraged to take part in sports and clubs, which made it worthwhile. If I could go back, I would probably study harder."],
+["s","How long have you been learning English and why is it important?","I have been learning English for about ten years. It is essential nowadays, since most international business is conducted in English. Besides, if you want to travel or study abroad, you must be able to communicate, and it might even improve your job prospects."],
+["s","If you moved to a bigger city, what would you miss from your home town?","I would miss the sense of community. Everybody knows each other here, so people can be trusted and help is always offered. On the other hand, I might enjoy the opportunities, provided I could visit my family often."],
+["s","Do you think living standards are good where you live?","Generally speaking, they are fairly good, as healthcare and education are provided for everyone. Nevertheless, housing has become so expensive that young people can hardly afford to leave home. If wages were raised, the situation could improve considerably."],
+["s","Have you ever been to a country where you found certain aspects of life difficult?","Yes, I once visited a country where it was extremely hot and the food was very different. Although I had been told what to expect, I found it hard to adapt at first. However, I soon learnt that an open mind can make a big difference."],
+["s","Which customs in your country don’t you like?","One custom I dislike is arriving late to everything. Although it is considered normal, it can be disrespectful, especially at work. If people were more punctual, a lot of time would be saved, and meetings might be far more productive."],
+["s","Is it better to prevent diseases or to treat people after they have fallen ill?","I believe prevention is better than cure. If people were educated about healthy habits, many illnesses could be avoided, and hospitals wouldn’t be so overcrowded. Nevertheless, treatment must always be available, because some diseases simply can’t be prevented."],
+["v","What do you think of discrimination, and does it exist in your country?","Unfortunately, it exists everywhere, although it is much less accepted than it used to be. Laws have been passed to protect minorities, yet prejudice can still be found. If more were done in schools, attitudes might change faster."],
+["v","In your country, are people losing the ability to be compassionate?","I don’t think so, but life has become so fast that we might not notice other people’s problems. However, when disasters occur, enormous amounts of help are offered. If we spent less time on our phones, we could be more attentive."],
+["v","What things do you believe in?","I believe in hard work, honesty and second chances. Nothing worthwhile can be achieved without effort, and if people were given the opportunity to improve, many of them would take it. I also believe friendship is more valuable than money."],
+["v","Would you like to volunteer?","Yes, I would love to. I haven’t had the time so far, but I could help at a food bank at weekends. If I did, I would not only be helping others but also learning to be more responsible and empathetic."],
+["v","What is the major religious belief in your country?","Catholicism has traditionally been the main religion, although the country has become far more secular in recent decades. Many traditions are still celebrated, even by people who aren’t religious. In my opinion, everyone ought to be free to choose what to believe."],
+["v","Who is a person you admire for their values?","I admire my grandmother, who has always been generous, even when she had very little. She taught me that respect must be earned. If I became half as kind as she is, I would be proud of myself."],
+["v","Is it important to forgive people who have made mistakes?","I think so, because nobody is perfect. Holding a grudge can be exhausting, so forgiving someone might actually benefit you more. However, if the mistake was serious, trust ought to be rebuilt slowly, and an honest apology should be expected."],
+["w","Were people 50 years ago as well educated as we are today?","Probably not. Fifty years ago, many young people were obliged to leave school early to work, so fewer of them went to university. Nowadays education is much more accessible, although a degree doesn’t always guarantee a job."],
+["w","Is it important that employees are both experienced and qualified?","Both are important, but experience might be more valuable in practice. A qualification shows that someone has been trained, whereas experience proves they can cope under pressure. Ideally, companies should look for a balance, because a good employee can always be taught new skills."],
+["w","Have you heard of any young people who have become very successful? How have they done it?","Yes, several young entrepreneurs have made fortunes through technology. They have usually succeeded by spotting a need and working extremely hard. Although luck must play a part, I think that if you are determined, you can achieve almost anything."],
+["w","Would you prefer to work for a company or to be self-employed?","I would rather be self-employed, as I could organise my own timetable. Nevertheless, the risks are considerable, since you may not be paid regularly. If I were just starting out, I would probably work for a company first to gain experience."],
+["w","What qualities make a good boss?","A good boss should be fair, approachable and capable of listening. Employees who are respected tend to work harder, and mistakes can be discussed openly. If my boss gave clear instructions and praised good work, I would feel far more motivated."],
+["w","How important is salary compared with job satisfaction?","Both matter, but I would choose satisfaction. A high salary might be tempting; however, if you hate your job, you will be miserable. Provided I could pay my bills comfortably, I would prefer to do something meaningful."],
+["w","Do you think robots and artificial intelligence will take away many jobs?","Some jobs will inevitably be replaced, especially repetitive ones. However, new professions are likely to be created, as has happened in the past. If workers were retrained properly, the change could be an opportunity rather than a threat."],
+["e","Do you think we will only eat fruit and vegetables grown in our own country in the future?","I doubt it. Although local produce is encouraged because it reduces transport emissions, many products can’t be grown everywhere. Nevertheless, if the price of imports rose, people might buy more local food, and farmers would be supported."],
+["e","Is there a lot of congestion in your town?","In the centre there is, especially at rush hour. The streets weren’t designed for so many cars, so drivers are often stuck for ages. If public transport were cheaper and more frequent, fewer people would drive, and air quality could be improved."],
+["e","What do people do with their rubbish in your country?","Most rubbish is sorted into different containers and collected daily. Unfortunately, some people still leave litter in the streets or the countryside. If heavier fines were imposed, behaviour might improve, though education is surely just as important."],
+["e","What is the most important issue that threatens the survival of life on Earth?","For me, it’s climate change. As temperatures keep rising, ice is melting and extreme weather is becoming more frequent. Unless emissions are reduced drastically, many species might disappear, so governments must act now."],
+["e","Do you know any animals that have become extinct in your country?","Yes, the Pyrenean ibex, which was hunted until the last one died in 2000. It’s sad because it could have been saved if it had been protected earlier. Fortunately, other species, like the lynx, have been helped."],
+["e","What mistakes has your country made with regard to the environment?","Too many buildings were constructed along the coast, and natural areas were destroyed for tourism. Moreover, water is wasted in agriculture, despite frequent droughts. If long-term planning had been taken seriously, many of these problems could have been avoided."],
+["e","How many years does it take for an environment to recover from an oil spill?","It depends, but it can take decades. Even after the beaches have been cleaned, oil may remain under the sand and harm wildlife. If a spill is dealt with quickly, the damage might be limited, but prevention is obviously better."],
+["p","Do the media have the right to report on everybody’s private life?","I disagree. Although the public ought to be informed about important matters, a person’s family life shouldn’t be used as entertainment. If journalists respected privacy, there would be fewer scandals built on rumours. They should only report what is truly in the public interest."],
+["p","Should people like the Pope or the King have a private life?","Everyone should have some privacy, but it’s harder for them. Because their role is symbolic, their behaviour is closely watched. Nevertheless, if they were never allowed to relax, they couldn’t possibly cope with the pressure, so reasonable limits must be respected."],
+["p","Why are people so interested in celebrities’ lives?","I think celebrities offer an escape from ordinary life. We feel as if we knew them, so their successes and problems seem close to us. Moreover, social media has made it easier to follow them. If we aren’t careful, though, we might waste a lot of time."],
+["p","Is it fair that some celebrities earn so much money?","It depends. Footballers and actors generate enormous profits, so high salaries are justified to some extent. However, nurses and teachers, who are essential, are paid far less. If income were distributed more fairly, society would benefit."],
+["p","Who is a historical figure you admire?","I admire Marie Curie, who was awarded two Nobel Prizes at a time when women were rarely allowed to study science. Despite many difficulties, she persevered. If she hadn’t been so determined, many medical advances might never have been made."],
+["p","Are social media influencers good role models?","Some are, but many promote unrealistic lifestyles. Young people can be easily influenced, so it’s important to question what is shown online. If influencers were more honest about sponsorship, followers would be better protected."],
+["p","Would you like to be famous?","Honestly, no. Although fame could bring money and opportunities, I would hate being recognised everywhere. If I could choose, I would rather be successful but anonymous, so that I could keep my private life safe."]
+];
+var $=function(i){return document.getElementById(i)};
+var filter="all",list=[],idx=0,left=120,tm=null,paused=false,talking=false,voice=null,SS=window.speechSynthesis;
+function build(){list=D.filter(function(d){return T[d[0]]&&(filter=="all"||d[0]==filter)});idx=0;show()}
+function chips(){var h='<button class="chip '+(filter=="all"?"on":"")+'" style="--c:#2B2D42" data-k="all">All</button>';
+ for(var k in T)h+='<button class="chip '+(filter==k?"on":"")+'" style="--c:'+T[k][1]+'" data-k="'+k+'">'+T[k][0]+'</button>';
+ $("chips").innerHTML=h;
+ Array.prototype.forEach.call(document.querySelectorAll("#chips .chip"),function(b){b.onclick=function(){filter=b.dataset.k;chips();build()}})}
+function fmt(s){return Math.floor(s/60)+":"+("0"+s%60).slice(-2)}
+function stop(){clearInterval(tm);window.gn=(window.gn||0)+1;if(SS)SS.cancel();talking=false}
+function show(){stop();var d=list[idx];$("card").style.setProperty("--c",T[d[0]][1]);
+ $("topic").textContent=T[d[0]][0];$("count").textContent=(idx+1)+" / "+list.length;$("q").textContent=d[1];$("q").style.display="none";setTimeout(sayQ,150);
+ $("qa").style.display="block";$("ans").style.display="none";$("tr").style.display="none";$("show").textContent="Show transcript";
+ left=120;paused=false;$("pause").textContent="Pause";$("pause").style.display="none";$("start").style.display="";$("qhint").textContent="Take a moment to prepare. Press the button when you are ready to speak for two minutes.";tick()}
+function start(){$("start").style.display="none";$("pause").style.display="";$("qhint").textContent="Speak now! Use connectors, conditionals and passive forms.";
+ tm=setInterval(function(){if(paused)return;left--;tick();if(left<=0)answer()},1000)}
+function tick(){$("time").textContent=fmt(left);$("fill").style.width=(left/120*100)+"%"}
+function pickVoice(){if(!SS)return;var v=SS.getVoices(),g=v.filter(function(x){return /en[-_]GB/i.test(x.lang)});
+ voice=g.filter(function(x){return /female|serena|kate|martha|hazel|libby|sonia|susan|google uk/i.test(x.name)})[0]||g[0]||v.filter(function(x){return /^en/i.test(x.lang)})[0]||null}
+function answer(){clearInterval(tm);$("qa").style.display="none";$("ans").style.display="block";$("tr").textContent=list[idx][2];speak()}
+function speak(){var t=list[idx][2];if(!SS){$("status").textContent="Your browser can’t play audio. Read the transcript instead.";$("tr").style.display="block";return}
+ SS.cancel();var g=(window.gn=(window.gn||0)+1),P=PR[D.indexOf(list[idx])%4],best=null,bs=-1;
+ SS.getVoices().forEach(function(x){if(x.lang.replace("_","-").toLowerCase().indexOf(P[1]=="GB"?"en-gb":"en-us")!=0)return;var n=x.name.toLowerCase(),s=0;
+  if(P[0]=="f"?FM.test(n):ML.test(n))s+=10;else if(P[0]=="f"?ML.test(n):FM.test(n))s-=10;
+  if(/natural|neural|online/.test(n))s+=6;if(/premium|enhanced/.test(n))s+=5;if(/google/.test(n))s+=3;if(/microsoft|apple/.test(n))s+=1;if(s>bs){bs=s;best=x}});
+ $("who").textContent=P[2]+" ("+(P[1]=="GB"?"British":"American")+")";svg(P[0]);
+ var ps=t.match(/[^.!?]+[.!?]*/g),k=0;talking=true;$("status").textContent="Listening…";
+ (function nx(){if(g!=window.gn)return;if(k>=ps.length){talking=false;$("status").textContent="Now it’s your turn: say it in your own words!";return}
+  var u=new SpeechSynthesisUtterance(ps[k++].trim());u.lang=P[1]=="GB"?"en-GB":"en-US";if(best)u.voice=best;
+  u.rate=.93+Math.random()*.06;u.pitch=(P[0]=="f"?1.04:.92)+Math.random()*.06;u.onend=function(){setTimeout(nx,160)};u.onerror=function(){if(g==window.gn)talking=false};SS.speak(u)})()}
+var PR=[["f","GB","Emily"],["m","US","Ethan"],["f","US","Olivia"],["m","GB","James"]],FM=/female|sonia|libby|maisie|hazel|kate|serena|martha|susan|jenny|aria|samantha|ava|allison|zira|emma|olivia|michelle/,ML=/(^|[^a-z])male|ryan|thomas|george|daniel|oliver|guy|davis|alex|fred|david|mark|james|eric|roger|christopher|aaron/;
+function svg(g){$("hb").style.display=g=="m"?"none":"";$("sh").setAttribute("fill",g=="m"?"#EF476F":"#3A86FF")}
+var m=0,bl=0;
+function frame(t){var target=talking?(2+Math.abs(Math.sin(t/95))*7+Math.random()*5):0;m+=(target-m)*.4;
+ var y=124+m*1.6;$("mouth").setAttribute("d","M80 121Q100 127 120 121Q100 "+y+" 80 121Z");
+ $("eyes").style.transform=(t%4200<130)?"scaleY(.1)":"none";$("eyes").style.transformOrigin="100px 99px";requestAnimationFrame(frame)}
+$("pause").onclick=function(){paused=!paused;this.textContent=paused?"Resume":"Pause"};
+$("skip").onclick=answer;$("start").onclick=start;$("again").onclick=speak;
+$("show").onclick=function(){var o=$("tr").style.display=="block";$("tr").style.display=o?"none":"block";this.textContent=o?"Show transcript":"Hide transcript"};
+$("next").onclick=function(){idx=(idx+1)%list.length;show()};
+$("prev").onclick=function(){idx=(idx-1+list.length)%list.length;show()};
+$("shuf").onclick=function(){list.sort(function(){return Math.random()-.5});idx=0;show()};
+if(SS){SS.onvoiceschanged=pickVoice;pickVoice()}
+$("note").textContent=SS?"Each answer uses a different British or American voice from your device. For the most natural sound, use Edge or Chrome.":"";
+var V={s:[["citizen","ciudadano/a","Every citizen has the right to vote at eighteen."],["community","comunidad","Our community organises a clean-up day every spring."],["poverty","pobreza","Many charities work to reduce poverty in big cities."],["homelessness","personas sin hogar, falta de vivienda","Homelessness has increased because rents are so high."],["minority","minoría","Schools should protect every minority from bullying."],["stereotype","estereotipo","It is a stereotype that all teenagers are lazy."],["globalization","globalización","Globalization has made it easier to buy products from abroad."],["neighborhood","barrio, vecindario","I know everybody in my neighborhood."]],
+v:[["generosity","generosidad","Thanks to her generosity, the shelter received new beds."],["kindness","amabilidad, bondad","A small act of kindness can change someone’s day."],["integrity","integridad","A politician with integrity never lies to the public."],["tolerate","tolerar, soportar","I can’t tolerate people who disrespect others."],["courage","coraje, valentía","It takes courage to admit you were wrong."],["gratitude","gratitud, agradecimiento","She showed her gratitude by writing a thank-you letter."],["justice","justicia","Everyone deserves justice, regardless of their background."],["freedom","libertad","Freedom of speech must be protected."]],
+w:[["employee","empleado/a","Each employee receives a yearly bonus."],["employer","empleador/a, empresario/a","My employer offers flexible working hours."],["salary","sueldo, salario","He asked for a higher salary after two years."],["overtime","horas extra","They worked overtime to finish the project."],["vacancy","vacante, puesto libre","There is a vacancy for a receptionist."],["interview","entrevista","She felt nervous before the job interview."],["qualifications","titulación, cualificaciones","With your qualifications, you should find a job easily."],["hire","contratar","The company plans to hire ten new workers."]],
+e:[["deforestation","deforestación","Deforestation destroys the habitat of many animals."],["drought","sequía","The long drought has dried up the reservoirs."],["pollution","contaminación","Traffic is the main cause of pollution in the city."],["recycle","reciclar","We recycle glass, paper and plastic at home."],["endangered species","especies en peligro de extinción","The lynx is an endangered species."],["global warming","calentamiento global","Global warming is melting the polar ice."],["renewable energy","energía renovable","Solar panels produce renewable energy."],["flood","inundación","Heavy rain caused a flood in the village."]],
+p:[["audience","público, audiencia","The audience gave the singer a standing ovation."],["orchestra","orquesta","The orchestra played beautifully last night."],["sculptor","escultor/a","The sculptor spent a year carving the statue."],["playwright","dramaturgo/a","The playwright wrote a comedy about family life."],["composer","compositor/a","The composer wrote the music for the film."],["exhibition","exposición","We visited an exhibition of modern painting."],["applaud","aplaudir","People began to applaud when the show ended."],["conductor","director/a de orquesta","The conductor raised his baton."]]};
+function pickV(P){var best=null,bs=-1;SS.getVoices().forEach(function(x){if(x.lang.replace("_","-").toLowerCase().indexOf(P[1]=="GB"?"en-gb":"en-us")!=0)return;var n=x.name.toLowerCase(),s=0;if(P[0]=="f"?FM.test(n):ML.test(n))s+=10;else if(P[0]=="f"?ML.test(n):FM.test(n))s-=10;if(/natural|neural|online/.test(n))s+=6;if(/premium|enhanced/.test(n))s+=5;if(/google/.test(n))s+=3;if(/microsoft|apple/.test(n))s+=1;if(s>bs){bs=s;best=x}});return best}
+var QP=["f","GB"];
+function sayW(t,P){if(!SS)return;P=P||QP;window.gn=(window.gn||0)+1;talking=false;SS.cancel();setTimeout(function(){var u=new SpeechSynthesisUtterance(t),v=pickV(P);u.lang=P[1]=="GB"?"en-GB":"en-US";if(v)u.voice=v;u.rate=.88;SS.speak(u)},70)}
+function sayQ(){if(list[idx])sayW(list[idx][1])}
+function tab(n){stop();for(var i=1;i<4;i++){$("v"+i).style.display=i==n?"":"none";$("tb"+i).className="chip"+(i==n?" on":"")}if(n==1)show();if(n==2)review();if(n==3)practice()}
+$("qsay").onclick=sayQ;$("qshow").onclick=function(){var q=$("q");q.style.display=q.style.display=="none"?"block":"none"};
+function review(){if($("v2").innerHTML)return;var h="";for(var k in V){h+='<h3 style="color:'+T[k][1]+'">'+T[k][0]+'</h3>';V[k].forEach(function(w){h+='<div class="wd" style="--c:'+T[k][1]+'"><button class="b" data-a="s" data-t="'+w[0]+'">🔊 '+w[0]+'</button><button class="b o" data-a="e">ES</button><button class="b o" data-a="x">Example</button><div class="x" hidden><b>'+w[1]+'</b></div><div class="x ex" hidden data-a="s" data-t="'+w[2]+'">'+w[2]+'</div></div>'})}
+ $("v2").innerHTML='<p class="hint" style="text-align:center">Tap a word to hear it. Tap ES for the Spanish meaning and Example for a sentence (tap the sentence to hear it).</p>'+h}
+$("v2").onclick=function(e){var b=e.target.closest("[data-a]");if(!b)return;var a=b.dataset.a;if(a=="s")sayW(b.dataset.t);else{var d=b.parentNode.children[a=="e"?3:4];d.hidden=!d.hidden}};
+var pw,pk,sc=0,tot=0,tried=0;
+function shuf(a){return a.slice().sort(function(){return Math.random()-.5})}
+function practice(){if(!$("v3").innerHTML){$("v3").innerHTML='<section class="card" id="pc"><div class="top"><span id="pt"></span><span id="psc"></span></div><div class="body"><div class="q" id="ps"></div><div id="po"></div><p class="hint" id="pf"></p><button class="b o" id="pa" style="display:none">🔊 Hear it again</button><button class="b" id="pn">Next →</button></div></section>';$("pn").onclick=nextP;$("pa").onclick=function(){sayW(pw[2])};$("po").onclick=pick}nextP()}
+function nextP(){var ks=Object.keys(V);pk=ks[Math.floor(Math.random()*ks.length)];var ws=V[pk];pw=ws[Math.floor(Math.random()*ws.length)];tried=0;var o=shuf([pw].concat(shuf(ws.filter(function(w){return w!=pw})).slice(0,3)));
+ $("pc").style.setProperty("--c",T[pk][1]);$("pt").textContent=T[pk][0];$("psc").textContent=sc+" / "+tot;$("ps").textContent=pw[2].replace(new RegExp(pw[0],"i"),"_____");$("pf").textContent="Choose the correct word.";$("pa").style.display="none";
+ $("po").innerHTML=o.map(function(w){return '<button class="b o opt" data-o="'+w[0]+'">'+w[0]+'</button>'}).join("")}
+function pick(e){var b=e.target.closest("[data-o]");if(!b||b.disabled)return;
+ if(b.dataset.o==pw[0]){if(!tried){sc++;tot++}b.className="b opt ok";Array.prototype.forEach.call($("po").children,function(x){x.disabled=true});$("ps").innerHTML=pw[2].replace(new RegExp(pw[0],"i"),function(m){return '<u style="color:'+T[pk][1]+'">'+m+'</u>'});$("pf").textContent="Well done! Listen to the sentence.";$("pa").style.display="";sayW(pw[2])}
+ else{if(!tried)tot++;tried=1;b.className="b opt no";b.disabled=true;$("pf").textContent="Not quite – try again!"}
+ $("psc").textContent=sc+" / "+tot}
+chips();build();requestAnimationFrame(frame);
+</script>
+</body>
+</html>
